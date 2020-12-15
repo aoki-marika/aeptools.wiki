@@ -19,7 +19,8 @@ Note that all integers are in little-endian.
 
 | Name | Size (x86) | Size (x64) | Description |
 | --- | --- | --- | --- |
-| `U16` | `0x1` | `0x1` | Unsigned 16-bit integer. |
+| `U8` | `0x1` | `0x1` | Unsigned 8-bit integer. |
+| `U16` | `0x2` | `0x2` | Unsigned 16-bit integer. |
 | `U32` | `0x4` | `0x4` | Unsigned 32-bit integer. |
 | `F32` | `0x4` | `0x4` | 32-bit floating-point number. |
 | `Pointer` | `0x4` | `0x8` | Unsigned 32-bit (x86) or 64-bit (x64) integer which is an absolute offset within the file, in bytes. |
