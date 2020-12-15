@@ -24,3 +24,4 @@ Note that all integers are in little-endian.
 | `F32` | `0x4` | `0x4` | 32-bit floating-point number. |
 | `Pointer` | `0x4` | `0x8` | Unsigned 32-bit (x86) or 64-bit (x64) integer which is an absolute offset within the file, in bytes. |
 | `String` | `0x4` | `0x8` | `Pointer` which points to a null-terminated array of ASCII characters. |
+| `Count` | `0x4` | `0x8` | Unsigned 32-bit (x86) or 64-bit (x64) integer which is the number of elements within an array. |
