@@ -1,9 +1,11 @@
 # AEP
 
-AEP is a proprietary file format used by various KONAMI games which defines an animated 2D scene graph, typically for user interfaces.
+AEP (**A**fter **E**ffects **P**roject) is a proprietary file format used by various KONAMI games which defines an animated 2D scene graph, typically for user interfaces.
 This format has existed for a long time, used at least as far back as the [GFDM V](https://remywiki.com/AC_GFDM_V) series, and has been mostly superseded in more recent times by KONAMI's AFP file format. If you are familiar with SEGA's [AET](https://github.com/aoki-marika/libmirai/wiki/AET) file format then you should feel (mostly) right at home with AEP.
 
-As per usual, what the name stands for is anyone's guess. The "AE" most likely refers to [Adobe After Effects](https://en.wikipedia.org/wiki/Adobe_After_Effects), the software which is assumed to be used to create AEP files, based on the contents matching up with many of the ways that AE functions. It's also possible that it stands for "After Effects Project", the name of the file format used by AE, and AEP could be a converted AE AEP file.
+AEP shares its name with the file format it is converted from, [Adobe After Effects'](https://en.wikipedia.org/wiki/Adobe_After_Effects) AEP (**A**fter **E**ffects **P**roject). AEPs are designed within After Effects, then either exported to an Adobe AEP and converted to a KONAMI AEP, or exported directly from AE to a KONAMI AEP using a custom plugin. Assumingly the former based on how production workflows tend to be, but it doesn't make much of a difference either way.
+
+AEP is a very minimal format, containing (comparatively) little data. The program takes on a lot of responsibility in knowing the contents of its graphs, which texture stores to load, which compositions to load, and how to use them. A generic program, while functional, will give less than favourable results in terms of performance and usability.
 
 ## Variants
 
