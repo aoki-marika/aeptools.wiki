@@ -1,8 +1,20 @@
-# AEP Format
+# AEP Format (x86 and x64)
+
+## Project
+
+Projects are a set of assets which can be used by layers within them.
+
+If you are familiar with After Effects, this is a project that you would open.
+
+Each AEP file is one project which is placed immediately at the beginning of the file, without a header.
+
+| Offset (x86) | Offset (x64) | Type | Description |
+| --- | --- | --- | --- |
+| `0x0` | `0x0` | None | Assets array (16-byte null-terminated) |
 
 ## Asset
 
-AEP files immediately begin with a null-terminated array of assets. Assets are individual textures and compositions which can be used by other assets, dynamically loaded at runtime, and displayed on screen.
+Assets are individual textures and compositions which can be used by other assets, dynamically loaded at runtime, and displayed on screen.
 
 If you are familiar with After Effects, these are the assets that would appear in the project panel.
 
@@ -16,7 +28,7 @@ If you are familiar with After Effects, these are the assets that would appear i
 | `0x10` | `0x10` | `Pointer` | Composition layers array pointer |
 | `0xc` | `0x18` | `Count` | Number of composition layers |
 
-For texture assets, the name is also the name of the texture that the asset uses, within the game's texture store.
+For texture assets, the name is also the case-insensitive name of the texture that the asset uses, within the game's texture store.
 
 ### Type
 
@@ -34,53 +46,87 @@ If you are familiar with After Effects, these are the layers that would appear i
 | Offset (x86) | Offset (x64) | Type | Description |
 | --- | --- | --- | --- |
 | `0x0` | `0x0` | `U16` | Size, in bytes (always `56` in x86 and `112` in x64) |
-| `0x2` | `0x2` | `U16` | Contents type |
+| `(0x2 >> 4) & 0xf` | `(0x2 >> 4) & 0xf` | `U8` | Contents type |
+| `0x2 & 0xf` | `0x2 & 0xf` | `U8` | Blend mode |
+| `0x3` | `0x3` | `U8` | Padding (`0x0`) |
 | None | `0x4` | `U32` | Padding (`0x0`) |
-| `0x4` | `0x8` | `String` | Source name |
-| `0x8` | `0x10` | `Pointer` | Timeline properties keyframe |
-| `0xc` | `0x18` | `Pointer` | Position keyframes |
-| `0x10` | `0x20` | `Pointer` | Anchor point keyframes |
-| `0x14` | `0x28` | `Pointer` | Colour keyframes |
-| `0x18` | `0x30` | `Pointer` | Scale keyframes |
-| `0x1c` | `0x38` | `Pointer` | Alpha keyframes |
-| `0x20` | `0x40` | `Pointer` | Unknown keyframes, unused |
-| `0x24` | `0x48` | `Pointer` | Rotation X keyframes |
-| `0x28` | `0x50` | `Pointer` | Rotation Y keyframes |
-| `0x2c` | `0x58` | `Pointer` | Rotation Z keyframes |
-| `0x30` | `0x60` | `Pointer` | Size keyframes |
-| `0x34` | `0x68` | `Pointer` | Marker keyframes |
+| `0x4` | `0x8` | `String` | Name |
+| `0x8` | `0x10` | `Pointer` | Timeline pointer |
+| `0xc` | `0x18` | `Pointer` | Position keyframe set pointer |
+| `0x10` | `0x20` | `Pointer` | Anchor point keyframe set pointer |
+| `0x14` | `0x28` | `Pointer` | Colour keyframe set pointer |
+| `0x18` | `0x30` | `Pointer` | Scale keyframe set pointer |
+| `0x1c` | `0x38` | `Pointer` | Alpha keyframe set pointer |
+| `0x20` | `0x40` | `Pointer` | Unknown keyframe set, unused pointer |
+| `0x24` | `0x48` | `Pointer` | Rotation X keyframe set pointer |
+| `0x28` | `0x50` | `Pointer` | Rotation Y keyframe set pointer |
+| `0x2c` | `0x58` | `Pointer` | Rotation Z keyframe set pointer |
+| `0x30` | `0x60` | `Pointer` | Size keyframe set pointer |
+| `0x34` | `0x68` | `Pointer` | Marker keyframe set pointer |
 
-If the source name contains a `-` then the part before it is the name of the layer, with the part after it being the normal source name
-
-"Keyframes" refers to an array of keyframes terminated by a keyframe with frame number `0xffff`.
+If the layer has texture or composition contents then the name is the name of the asset that it uses, within the project.
+If this name contains a `-`, then only the part after it is considered the asset name.
+This is done to allow multiple layers of the same asset within the same composition to be uniquely identified when navigating the graph.
 
 ### Contents type
 
-The left octal likely refers to the type, with the right referring to something else, but this is currently unclear so they are treated as a single value.
+| Values | Description |
+| --- | --- |
+| `0x4` | Composition asset |
+| `0x6` | Solid colour |
+| `0x7` | Texture asset |
+
+### Blend mode
 
 | Values | Description |
 | --- | --- |
-| `0x42`, `0x44` | Composition asset |
-| `0x62`, `0x64`, `0x65` | Solid colour |
-| `0x72`, `0x74` | Texture asset |
+| `0x2` | Normal |
+| `0x4` | Additive |
+| `0x5` | Multiply? |
+
+### Timeline
+
+Defines properties of a layer's self-contained timeline.
+
+| Offset (x86) | Offset (x64) | Type | Description |
+| --- | --- | --- | --- |
+| `0x0` | `0x0` | `U16` | Size, in bytes (always 12) |
+| `0x2` | `0x2` | `U16` | Start frame number |
+| `0x4` | `0x4` | `U16` | Unknown frame number (commonly 0) |
+| `0x6` | `0x6` | `U16` | Duration, in frames |
+| `0x8` | `0x8` | `U32` | Unknown (always `0x00100000`) |
+
+Timeline frame numbers are absolute, not relative to any parent layers.
+
+The frame number of each keyframe within a layer is relative to the start frame number of said layer's timeline, and are always within the timeline's duration.
+When the layer's current frame is outside of its timeline's range it is hidden.
+
+Note that it is possible for a layer to not have timeline properties, in which case the start frame number defaults to zero and the layer is always shown.
+
+### Keyframe set
+
+Keyframe sets are an array of keyframes for a single property of a layer, terminated by a keyframe with frame number `0xffff`.
+The value between two keyframes is linearly interpolated from the first keyframe's value to the second over the course of their frames.
+
+Note that any frame before the frame number of the first keyframe within a set uses the first keyframe's value.
+
+### Keyframe
+
+Keyframes contain arbitrary timed data within a layer's timeline. A keyframe is unaware of the format of its data, only the size of it and the frame number at which it is placed.
+
+| Offset (x86) | Offset (x64) | Type | Description |
+| --- | --- | --- | --- |
+| `0x0` | `0x0` | `U16` | Size, in bytes |
+| `0x2` | `0x2` | `U16` | Frame number |
+| `0x4` | `0x4` | Undefined | Data |
 
 ### Keyframe data
 
 All offsets are relative to the beginning of the keyframe's data.
 
-#### Timeline properties
-
-Size is always 12 bytes, always present on a layer.
-
-| Offset (x86) | Offset (x64) | Type | Description |
-| --- | --- | --- | --- |
-| `0x0` | `0x0` | `U16` | Start frame number |
-| `0x2` | `0x2` | `U16` | End frame number |
-| `0x4` | `0x4` | `U32` | Framerate related? |
-
 #### Position
 
-Size is always 16 bytes, defaults to `0,0,0`. Each coordinate is in pixels from the top-left corner of the local coordinates system.
+Size is always 16 bytes, defaults to `0,0,0`. Each coordinate is in pixels from the top-left corner of the containing composition's local coordinate system.
 
 | Offset (x86) | Offset (x64) | Type | Description |
 | --- | --- | --- | --- |
@@ -90,7 +136,10 @@ Size is always 16 bytes, defaults to `0,0,0`. Each coordinate is in pixels from 
 
 #### Anchor point
 
-Size is always 16 bytes, defaults to the centre of the layer. Each coordinate is in pixels from the top-left corner of the layer.
+Anchor points are used to define the origin point of a layer's local coordinate system.
+See the appropriate After Effects documentation for further details on how anchor points affect layout.
+
+Size is always 16 bytes, defaults to `50,50,0`. Each coordinate is in normalized percentage of the layer's size from `0` to `100`, from the top-left corner of the layer.
 
 | Offset (x86) | Offset (x64) | Type | Description |
 | --- | --- | --- | --- |
@@ -156,19 +205,13 @@ Size is always 8 bytes. Each dimension is in pixels.
 
 #### Marker
 
+Markers are points on a layer's timeline that the program should be made aware of.
+Generally markers are used to mark different animations, such as an `in` and `end` markers marking the beginning and end of a transition animation.
+These can also be used to perform actions within the program, such as an `se` marker being used to indicate to the program that a sound effect should be played when the marker is reached.
+
 Size is always 12 (x86) or 16 (x64) bytes.
 
 | Offset (x86) | Offset (x64) | Type | Description |
 | --- | --- | --- | --- |
 | `0x0` | `0x0` | `U32` | Unknown (commonly `0x00000000` and `0xffffffff`) |
 | `0x4` | `0x4` | `String` | Name |
-
-## Keyframe
-
-Keyframes contain arbitrary timed data within the timeline. A keyframe is unaware of the format of its data, only the size of it and the frame number at which it occurs.
-
-| Offset (x86) | Offset (x64) | Type | Description |
-| --- | --- | --- | --- |
-| `0x0` | `0x0` | `U16` | Size, in bytes |
-| `0x2` | `0x2` | `U16` | Frame number |
-| `0x4` | `0x4` | Undefined | Data |
