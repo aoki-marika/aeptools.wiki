@@ -126,7 +126,7 @@ All offsets are relative to the beginning of the keyframe's data.
 
 #### Position
 
-Size is always 16 bytes, defaults to `0,0,0`. Each coordinate is in pixels from the top-left corner of the containing composition's local coordinate system.
+Size is always 16, defaults to `0,0,0`. Each coordinate is in pixels from the top-left corner of the containing composition's local coordinate system.
 
 | Offset (x86) | Offset (x64) | Type | Description |
 | --- | --- | --- | --- |
@@ -139,7 +139,7 @@ Size is always 16 bytes, defaults to `0,0,0`. Each coordinate is in pixels from 
 Anchor points are used to define the origin point of a layer's local coordinate system.
 See the appropriate After Effects documentation for further details on how anchor points affect layout.
 
-Size is always 16 bytes, defaults to `50,50,0`. Each coordinate is in normalized percentage of the layer's size from `0` to `100`, from the top-left corner of the layer.
+Size is always 16, defaults to `50,50,0`. Each coordinate is in normalized percentage of the layer's size from `0` to `100`, from the top-left corner of the layer.
 
 | Offset (x86) | Offset (x64) | Type | Description |
 | --- | --- | --- | --- |
@@ -149,9 +149,9 @@ Size is always 16 bytes, defaults to `50,50,0`. Each coordinate is in normalized
 
 #### Colour
 
-Size is always 8 or 20 bytes, defaults to `#ffffffff`.
+Size is always 8 or 20, defaults to `#ffffffff`.
 
- - If 8 bytes:
+ - If 8:
 
 | Offset (x86) | Offset (x64) | Type | Description |
 | --- | --- | --- | --- |
@@ -160,7 +160,7 @@ Size is always 8 or 20 bytes, defaults to `#ffffffff`.
 | `0x2` | `0x2` | `U8` | Blue |
 | `0x3` | `0x3` | `U8` | Alpha |
 
- - If 20 bytes:
+ - If 20:
 
 | Offset (x86) | Offset (x64) | Type | Description |
 | --- | --- | --- | --- |
@@ -171,7 +171,7 @@ Size is always 8 or 20 bytes, defaults to `#ffffffff`.
 
 #### Scale
 
-Size is always 12 bytes. Each coordinate is in normalized percentage from `0` to `100` around the anchor point.
+Size is always 12, defaults to `100,100`. Each coordinate is in normalized percentage from `0` to `100` around the anchor point.
 
 | Offset (x86) | Offset (x64) | Type | Description |
 | --- | --- | --- | --- |
@@ -180,7 +180,7 @@ Size is always 12 bytes. Each coordinate is in normalized percentage from `0` to
 
 #### Alpha
 
-Size is always 8 bytes.
+Size is always 8, defaults to `100`.
 
 | Offset (x86) | Offset (x64) | Type | Description |
 | --- | --- | --- | --- |
@@ -188,7 +188,7 @@ Size is always 8 bytes.
 
 #### Rotation
 
-Size is always 8 bytes.
+Size is always 8, defaults to `0`.
 
 | Offset (x86) | Offset (x64) | Type | Description |
 | --- | --- | --- | --- |
@@ -196,7 +196,7 @@ Size is always 8 bytes.
 
 #### Size
 
-Size is always 8 bytes. Each dimension is in pixels.
+Size is always 8, defaults to `0,0`. Each dimension is in pixels.
 
 | Offset (x86) | Offset (x64) | Type | Description |
 | --- | --- | --- | --- |
@@ -209,7 +209,7 @@ Markers are points on a layer's timeline that the program should be made aware o
 Generally markers are used to mark different animations, such as an `in` and `end` markers marking the beginning and end of a transition animation.
 These can also be used to perform actions within the program, such as an `se` marker being used to indicate to the program that a sound effect should be played when the marker is reached.
 
-Size is always 12 (x86) or 16 (x64) bytes.
+Size is always 12 (x86) or 16 (x64).
 
 | Offset (x86) | Offset (x64) | Type | Description |
 | --- | --- | --- | --- |
