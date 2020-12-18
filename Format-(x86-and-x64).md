@@ -99,7 +99,7 @@ Defines properties of a layer's self-contained timeline.
 Timeline frame numbers are absolute, not relative to any parent layers.
 
 The frame number of each keyframe within a layer is relative to the start frame number of said layer's timeline, and are always within the timeline's duration.
-When the layer's current frame is outside of its timeline's range it is hidden.
+When a layer's current frame is outside of its timeline's range it is hidden.
 
 Note that it is possible for a layer to not have timeline properties, in which case the start frame number defaults to zero and the layer is always shown.
 
