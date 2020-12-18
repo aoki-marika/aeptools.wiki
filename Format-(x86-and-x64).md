@@ -64,7 +64,7 @@ If you are familiar with After Effects, these are the layers that would appear i
 | `0x30` | `0x60` | `Pointer` | Size keyframe set pointer |
 | `0x34` | `0x68` | `Pointer` | Marker keyframe set pointer |
 
-If the layer has texture or composition contents then the name is the name of the asset that it uses, within the project.
+If a layer has texture or composition contents then its name is the name of the asset that it uses.
 If this name contains a `-`, then only the part after it is considered the asset name.
 This is done to allow multiple layers of the same asset within the same composition to be uniquely identified when navigating the graph.
 
