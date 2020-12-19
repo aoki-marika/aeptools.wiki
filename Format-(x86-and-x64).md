@@ -11,6 +11,9 @@ Each AEP file is one project which is placed immediately at the beginning of the
 | Offset (x86) | Offset (x64) | Type | Description |
 | --- | --- | --- | --- |
 | `0x0` | `0x0` | None | Assets array (16-byte null-terminated) |
+| End of assets terminator + `0x0` | End of assets terminator + `0x0` | `Pointer` | Pointer to start of layers section |
+| End of assets terminator + `0x4` | None | `U32` | Padding (`0x0`) |
+| End of assets terminator + `0x8` | End of assets terminator + `0x8` | `U64` | Padding (`0x0`) |
 
 ## Asset
 
