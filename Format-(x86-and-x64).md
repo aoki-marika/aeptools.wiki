@@ -37,8 +37,8 @@ For texture assets, the name is also the case-insensitive name of the texture th
 
 | Value | Description |
 | --- | --- |
-| `0x0` | Texture asset |
-| `0x1` | Composition asset |
+| `0x0` | Texture |
+| `0x1` | Composition |
 
 ## Layer
 
@@ -49,7 +49,7 @@ If you are familiar with After Effects, these are the layers that would appear i
 | Offset (x86) | Offset (x64) | Type | Description |
 | --- | --- | --- | --- |
 | `0x0` | `0x0` | `U16` | Size, in bytes (always `56` in x86 and `112` in x64) |
-| `(0x2 >> 4) & 0xf` | `(0x2 >> 4) & 0xf` | `U8` | Contents type |
+| `(0x2 >> 4) & 0xf` | `(0x2 >> 4) & 0xf` | `U8` | Type |
 | `0x2 & 0xf` | `0x2 & 0xf` | `U8` | Blend mode |
 | `0x3` | `0x3` | `U8` | Padding (`0x0`) |
 | None | `0x4` | `U32` | Padding (`0x0`) |
@@ -67,17 +67,17 @@ If you are familiar with After Effects, these are the layers that would appear i
 | `0x30` | `0x60` | `Pointer` | Size keyframe set pointer |
 | `0x34` | `0x68` | `Pointer` | Marker keyframe set pointer |
 
-If a layer has texture or composition contents then its name is the name of the asset that it uses.
+If a layer is a nested composition or texture then its name is the name of the asset that it uses.
 If this name contains a `-`, then only the part after it is considered the asset name.
 This is done to allow multiple layers of the same asset within the same composition to be uniquely identified when navigating the graph.
 
-### Contents type
+### Type
 
 | Values | Description |
 | --- | --- |
-| `0x4` | Composition asset |
-| `0x6` | Solid colour |
-| `0x7` | Texture asset |
+| `0x4` | Nested composition |
+| `0x6` | Colour |
+| `0x7` | Texture |
 
 ### Blend mode
 
@@ -171,6 +171,8 @@ Size is always 8 or 20, defaults to `#ffffffff`.
 | `0x4` | `0x4` | `F32` | Green |
 | `0x8` | `0x8` | `F32` | Blue |
 | `0xc` | `0xc` | `F32` | Alpha |
+
+Note that, although colour can be keyframed, `libaep` will only use the first keyframe's value.
 
 #### Scale
 
